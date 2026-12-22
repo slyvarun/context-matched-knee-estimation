@@ -1,0 +1,66 @@
+PAST-DERIVED PHASE COMPARISON -- LOCAL PLAN, 12 DECEMBER 2026
+Secondary analysis of an already inspected external cohort. Fixed before the
+new phase predictions and angle contrasts. Not public preregistration.
+
+Question: does adding unilateral EMG improve contralateral angle prediction
+beyond phase estimated from that same past EMG? Conversely, does an explicit
+phase representation improve over direct EMG regression? Estimated phase is
+a representation of the same signals, not an independent sensor measurement.
+
+Coverage: all 24,718 valid external extracted windows, 49 people. No test
+exclusion based on retrospective phase eligibility or complete-cycle masking.
+Known condition is supplied. All four angle models use identical train/test
+observations. Do not use test trial duration, recording position, events,
+targets or reference phase as inputs. Source cropping, offline filtering,
+marker processing and target validity remain acquisition-level limitations.
+
+Input: original 24 log1p RMS features from three successive 100-ms blocks of
+eight right-leg EMG channels, entirely preceding the current endpoint. No
+new filtering, centering, time normalization or future padding. Verify cache
+values against all contributing source recordings and check every trial's
+prefix and future-perturbation invariance. These tests cover our feature
+computation, not the source author's upstream processing.
+
+Phase training: use retrospective event phase as a training label only where
+0<=phase<=1, on the appropriate training participants. Regress sine/cosine
+from known condition plus EMG. Normalize predicted vectors to unit length;
+vectors with norm<1e-8 map to phase zero. No optical inputs at prediction time.
+Phase is not extrapolated as a reference outside the annotated cycle.
+
+49 LOPO folds, original participant identities. In each outer training set,
+four participant-grouped cross-fit folds train phase estimators on eligible
+windows in the inner-fit participants and predict all windows in the inner-
+held participants. Every angle-training row receives a participant-disjoint
+phase prediction. Fit a final phase estimator to eligible windows of all
+outer-training participants and predict every window of the outer-test person.
+The final estimator has more training people than a cross-fit estimator;
+report this standard stacking distribution mismatch as a limitation.
+
+Four angle models: C; C+S; C+P_hat; C+P_hat+S. Each predicts left knee and
+ankle geometric targets. All phase and angle regressors use fixed HGB settings:
+100 iterations,15 leaves,learning_rate0.1,L2=1,no early stopping,seed42.
+No new search and no selection based on prior per-model test performance.
+This is fixed-setting LOPO sensitivity, not nested hyperparameter tuning or
+a replacement for the earlier nested primary study. 882 fits: ten phase and
+eight angle regressors in each of 49 folds. Save final models and scalers
+(no feature scaling), keyed predictions, cross-fit phase outputs and splits.
+
+Primary descriptive knee endpoint: MAE(C+P_hat)-MAE(C+P_hat+S).
+Also report MAE(C+S)-MAE(C+P_hat+S), MAE(C)-MAE(C+S), and
+MAE(C)-MAE(C+P_hat). Ankle secondary. Mean errors within each participant,
+then equal participant weights. Paired fixed-prediction bootstrap,10,000
+participant draws,seed42. Intervals omit shared-training/model-selection
+uncertainty. No equivalence test or clinical-benefit claim.
+
+Phase quality: circular phase error in cycles and percent-cycle on held-out
+eligible windows only; participant-weighted. Report eligible counts and
+cross-fit training versus held-out phase errors. On out-of-cycle windows,
+evaluate angle accuracy but do not assert a validated phase reference.
+Report all-window primary and phase-eligible subset sensitivity separately;
+do not select the better subset. No phase-error subgroup search.
+
+Verification: all-trial feature cache/prefix/future checks, group isolation,
+target and window keys, finite phase vectors, final-checkpoint replay and
+independent participant error/interval recalculation. Inputs and code hashed.
+Original results and manuscript stay unchanged. Output directory:
+data/rebuilt/external_gait/past_phase_20261212.

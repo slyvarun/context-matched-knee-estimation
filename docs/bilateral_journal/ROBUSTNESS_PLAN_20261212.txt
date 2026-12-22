@@ -1,0 +1,37 @@
+REPEATED GROUPED NESTED SENSITIVITY -- 12 DECEMBER 2026
+Secondary analysis on inspected data, fixed before this run. Not preregistered.
+Primary endpoint: (EMG gain beyond estimated phase)-(EMG gain beyond reference
+phase), knee only, same16,590 eligible windows and49 participants.
+
+Three repeats seeds101,202,303. Shuffle sorted participant IDs per seed then
+split into five balanced participant groups; every person tested once/repeat.
+Four angle inputs: C+P,C+P+S,C+P_hat,C+P_hat+S. Three grouped inner folds.
+Equal four-candidate HGB grid:learning_rate .05/.1 x leaves7/15;100 iterations,
+L2=1,seed42,no early stopping. Select by equal-participant inner MAE, then
+refit selected setting on all outer-training people. Same grid for all arms.
+
+Phase HGB fixed100iterations,15leaves,lr.1,L2=1,seed42. Two sine/cosine outputs,
+unit-normalized. Fit only training participants. Crucially rebuild phase
+features INSIDE each inner split: three sub-inner cross-fit folds produce
+angle-inner-fit phase features; a phase model fitted to that inner-fit group
+predicts inner validation. No inner-validation participant enters those phase
+fits. Repeat analogous three-way phase cross-fitting on full outer training
+for final angle fitting; full outer-training phase model predicts outer test.
+Do not reuse earlier LOPO phase features across these multi-person test folds.
+
+Each of15 outer folds:32 phase models,48 angle candidate fits,4 final angle
+fits=84;total1,260 fits. Save splits,phase caches,phase models,search records,
+selected models and all keyed predictions. Matched windows/labels throughout.
+No new seeds/candidates chosen after results;all repeats reported.
+
+Report repeat-specific participant-average MAEs,gains,primary contrast and
+phase error. Also average each participant's errors across three repeats and
+bootstrap49 paired participants10,000 times seed42. The repeats are NOT147
+independent people. Conditional intervals after repeat averaging are not a
+full sampling distribution of retraining. Between-repeat range is a separate
+descriptive split/training sensitivity,not a confidence interval.
+
+Compare the direction/size to earlier fixed-setting LOPO result;do not pool
+these protocols or select the better one. Retrospective mask/source processing,
+healthy cohort,small tuning grid,phase-error structure and geometric targets
+remain limitations. No clinical equivalence or guaranteed Q1 claim.

@@ -1,0 +1,59 @@
+External implementation addendum -- recorded 2026-12-08 10:04:30 UTC
+Written after schema inspection and before external feature/outcome extraction or
+model fitting. Parent: EVALUATION_PROTOCOL.txt, SHA256
+7051f6ed2efbdb5b8fe38cb2d0bab96ef7771df3b37268fbcdcaae41865b0fa6.
+
+The pinned Figshare version8 archive includes CC BY4.0 LICENCE. Preserve that file.
+Sample C3D schema: 100-Hz markers,1500-Hz analogs, right-leg8-channel EMG,
+bilateral anatomical markers, source gait-event times. Full files are processed
+and event-cropped; no acquisition-level causality claim is permitted.
+
+Primary external H1 implementation uses known condition C1..C5 and right-foot
+strike phase supplied by the source. Events are not assumed force-only or wearable.
+Phase is elapsed fraction between the first and second right-foot strikes; it is
+retrospective. Use sine/cosine coordinates. Windows require300ms EMG history, have
+100ms stride from300ms after the file start, and lie within the right-strike pair.
+This mask is shared by all four H1 configurations: condition; condition+EMG;
+condition+phase; condition+phase+EMG. No trial-duration predictor is included.
+The1-second warmup in the parent remains applicable to the separate past-only
+replay, not this retrospective externally processed-signal comparison.
+
+Primary target: left geometric knee bend, degrees, acos of the normalized dot
+product of hip-to-knee and knee-to-ankle vectors. Hip proxy=L_FTC; knee is midpoint
+of L_FLE/L_FME; ankle is midpoint of L_FAL/L_TAM. A collinear straight leg is0deg.
+Secondary ankle: angle between ankle-to-knee and heel-to-second-metatarsal vectors,
+using L_FCC and L_FM2. Neutral is not re-zeroed; this is a geometric angle, not a
+clinical ankle coordinate. No comparison of absolute MAE across datasets will
+assume identical definitions. Validate both with synthetic geometry before fitting.
+No fitted, target-informed or per-participant neutral offsets are used.
+
+Features: three adjacent100-ms RMS blocks for each of the8 recorded right-leg EMG
+channels (24features). Use log1p(RMS in microvolts) to limit dynamic range, fixed
+before fitting. No further filtering or whole-trial centering. For endpoint t use
+only analog samples with local timestamps strictly less than t. Use the optical
+frame at t on the100-Hz grid; do not interpolate to future target times.
+
+Exclude static trials by filename, not outcomes. Record every dynamic file in an
+audit ledger. Reject inconsistent clocks, absent required channels/markers, invalid
+source events, missing/nonfinite samples or degenerate segment lengths. Marker
+residuals below0 invalidate the corresponding target. Do not interpolate missing
+targets or drop participants based on prediction quality. Record window-level mask
+counts and exact excluded trial reasons. If any schema variant requires a change,
+append a dated deviation before fitting. Preserve all50 participants if eligible.
+
+The parent12-candidate boosting grid and4-group inner folds remain unchanged.
+Use all outer-held-out participants (LOPO), with condition one-hot vocabulary C1..C5
+fixed by the dataset design. Primary tuning target is participant-mean knee MAE.
+The selected knee hyperparameters also fit the secondary ankle (no extra tuning).
+Save all candidate scores, selected settings, timings and keyed outer predictions.
+Primary external H1 is the participant-level difference:
+ [MAE(condition)-MAE(condition+EMG)]
+ minus [MAE(condition+phase)-MAE(condition+phase+EMG)].
+Report its sign, effect size and paired participant interval regardless of direction.
+This is external method replication, not deployment of the SAME-Limb fitted weights.
+
+Execution order: audit and extraction, synthetic/identity/partition tests, freeze
+feature and split hashes, run nested H1 boosting, then secondary analyses and the
+separately planned stronger neural comparisons. No uncompleted stage may be
+described as completed validation. No external performance results were known
+when this addendum was written.

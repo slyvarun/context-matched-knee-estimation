@@ -1,0 +1,114 @@
+CONTEXT-MATCHED EVALUATION: PROSPECTIVE EXTENSION, VERSION 1
+Recorded: 2026-12-08 09:49:33 UTC (15:19:33 Asia/Calcutta).
+This is a local, timestamped analysis plan, not a registered preregistration or
+an independently certified timestamp. Its SHA-256 is recorded separately.
+
+STATUS AND PRIOR KNOWLEDGE
+The SAME-Limb results, including all 30 participants, have already been inspected.
+Every further analysis of that cohort remains exploratory. External outcomes have
+not been computed for this project. External schema/metadata inspection is permitted
+before analysis; changes prompted by feasibility must be logged before model fitting.
+No claim of equivalence, external validation, or physiological causation currently exists.
+
+QUESTION AND ENDPOINTS
+Does unilateral sensing add predictive accuracy beyond explicitly available movement
+context, and how much does donor timing explain a repetition-swap penalty?
+Primary endpoint: contralateral knee MAE in degrees, averaged within participant and
+then equally across participants. Secondary: contralateral ankle MAE, RMSE, and the
+participant-condition macro-average. In SAME-Limb the targets are right-sided. For
+right-sided external EMG the targets must be left-sided. Do not pool angle errors
+across datasets or equate their coordinate conventions.
+
+PRESPECIFIED CONTRASTS FOR THE EXTENSION
+H1: Adding a phase-aware reference reduces the apparent sensor gain relative to a
+condition-only reference. Report the paired difference between these gains, with
+each gain derived from the same learner family, partition and eligible observations.
+H2: The same fitted model has a larger donor-swap penalty under recording-position
+matching than under phase matching. Keep donor trial, recipient context and targets
+fixed. Report the within-participant difference of penalties.
+H3: A past-only wearable representation improves knee MAE over known condition alone.
+This concerns temporal causality of inputs, not a causal biological mechanism.
+Primary external test: H1, with the selected gradient-boosting family. H2 and H3 are
+secondary and contingent on source data permitting valid matching/causal processing.
+Report all contrasts, including unfavorable and indeterminate findings.
+
+PARTITIONS AND TUNING
+Use leave-one-participant-out outer evaluation over all eligible participants.
+Use four participant-grouped inner folds in the remaining participants. Fit templates,
+imputations, feature scaling and phase estimators inside each training fold. Any learned
+phase inputs for a training angle model must be out-of-fold participant predictions.
+Use identical outer folds, windows and tuning objective for each input configuration.
+Do not tune on outer predictions. Freeze and hash the fold manifest before fitting.
+Compare condition only, sensors plus condition, estimated phase plus condition,
+estimated phase plus sensors plus condition, and retrospective optical phase variants.
+The optical variants are upper-information references, not deployable estimators.
+
+MODEL SEARCH AND COMPUTE REPORTING
+Histogram boosting: 12 configurations, Cartesian product of learning rates
+{0.03,0.1}, maximum leaf counts {7,15,31}, L2 penalties {1,10}; 200 iterations,
+no sample-random early stopping. Select on inner participant-average knee MAE.
+LSTM: 12 configurations, hidden widths {16,32,64}, depths {1,2}, learning rates
+{0.0003,0.001}; one 32-unit regression head. Phase-aware neural comparator uses
+the same encoder and concatenates context before the head. Include a context-only
+MLP with a corresponding head; do not give it a smaller tuning allowance by default.
+For neural models use training-only scaling, AdamW, weight decay 0.0001, batch256,
+maximum60 epochs, patience10, norm clipping1. Inner validation chooses checkpoints.
+Use seed42 during search and seeds42/43/44 for final outer fits. Average errors
+across seeds; do not select a seed using outer outcomes. Report parameter counts,
+fit counts, hardware, elapsed time, epochs, failures and every search configuration.
+Same number of candidates is not equal runtime: report both budgets explicitly.
+These searches have not been run. Any compute-driven reduction must be recorded
+before accessing extension outcomes, and cannot be described as the full search.
+
+CAUSAL REPLAY AND ELIGIBILITY
+Primary causal inputs must use only samples available at or before the prediction
+time. No complete-trial demeaning, forward-backward filtering, future peak, final
+trial duration or optical phase predictor is allowed. Start filtering from a stated
+initial state. Use a fixed 300-ms lookback and 100-ms stride after a fixed 1-s warmup.
+Include all subsequent target-valid windows, including incomplete gait cycles.
+Report missing targets and unavailable histories rather than silently restricting to
+complete cycles. Test prefix invariance of the full feature and prediction pipeline,
+not merely the filter. Offline optical labels may assess predictions but may not
+determine an allegedly online window selector. Audit upstream synchronization and
+preprocessing. If public signals are already noncausally processed or event-cropped,
+call the result replay on processed data; it cannot establish full acquisition causality.
+Independent force/IMU/foot-switch events may be used only if their source is recorded.
+Do not call a marker-derived event independent of optical kinematics.
+
+UNCERTAINTY AND EQUIVALENCE
+Resample participants (10,000 paired bootstrap replicates, seed42). Report MAE
+differences and 95% intervals, participant-level distributions and all outer results.
+Intervals holding predictions fixed are conditional; overlapping outer training sets
+are not independent model replications. Report that limit and training-seed variation.
+Use Holm adjustment for any family of confirmatory secondary hypothesis tests.
+No clinical equivalence margin is established. Treat 0.5, 1 and 2 degrees solely as
+engineering sensitivity margins. For each margin, report whether the paired 90%
+interval falls entirely within +/- margin, and paired TOST with its assumptions.
+Do not select a margin after seeing results, infer equivalence from p>0.05, or claim
+clinical equivalence without a separately documented application-based justification.
+Report any normality-sensitive TOST alongside the participant bootstrap sensitivity.
+
+EXTERNAL DATA FEASIBILITY GATE
+Candidate: Schreiber and Moissenet, Scientific Data 6:111 (2019).
+Article: https://doi.org/10.1038/s41597-019-0124-4
+Data: https://doi.org/10.6084/m9.figshare.7734767
+Metadata inspected: Figshare version8; ZIP file22295019, 381392112 bytes.
+The descriptor reports right-leg EMG, full-body markers, synchronized acquisition,
+and processed/event-cropped C3D files. Events combine force-threshold and marker
+methods; the per-event provenance must be checked before claiming independence.
+Before training: verify file licenses, laterality, units, clocks, subject/trial IDs,
+bilateral target availability or a documented marker-based reconstruction, artifact
+handling, and usable temporal history. Save hashes and a complete eligibility manifest.
+If angles must be reconstructed, validate the convention on known marker geometry
+before any model fits. This is protocol replication with different sensors, not
+transfer validation of the SAME-Limb AMG weights. Do not discard subjects based on
+prediction errors. If causal raw data are unavailable, external processed-data
+replication and fully causal validation must remain separate claims.
+
+RELEASE AND STOP RULES
+Publish a checklist, immutable split manifest, settings, input hashes, keyed outer
+predictions, participant metrics, deviations and environment. Prepare a DOI archive
+only after author review of the complete package. No archive DOI exists yet.
+Do not claim submission readiness from this protocol. External compatibility, actual
+new results, causal eligibility, author verification and journal-specific compliance
+remain required. No outcome-based early stop or unreported model exclusion is allowed.

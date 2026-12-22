@@ -1,0 +1,15 @@
+cff-version: 1.2.0
+message: "Please cite this repository and the source datasets when reusing this work."
+title: "Context-Matched Sensor Evaluation for Contralateral Knee-Angle Estimation: Analysis Code and Reproducible Outputs"
+type: software
+authors:
+  - family-names: Degala
+    given-names: Sai Varun
+    affiliation: Osmania University
+  - family-names: Vidyasagar
+    given-names: K. E. Ch.
+    affiliation: Osmania University
+repository-code: "https://github.com/slyvarun/context-matched-knee-estimation"
+version: 1.0.0
+date-released: 2026-12-22
+license: MIT

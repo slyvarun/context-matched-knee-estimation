@@ -1,0 +1,2 @@
+-r requirements-bilateral-validation.txt
+ezc3d==1.7.2

@@ -1,0 +1,56 @@
+EXTERNAL CONTROLLED DONOR-SWAP PLAN
+Frozen locally 2026-12-11, before new matching summaries or swap predictions.
+This is a post-review secondary analysis of an already inspected cohort, not
+public preregistration or an untouched confirmatory experiment.
+
+Question: Does matching a different repetition by event phase rather than
+recording position reduce the replacement penalty in the external cohort?
+
+Inputs: existing frozen Schreiber--Moissenet extraction and 49 LOPO splits.
+Model: condition + retrospective phase + EMG, with the previously selected
+outer-training-only HGB settings. Refit two final target models per fold; do
+not retune. Verify aligned predictions against the stored original predictions
+before interpreting swaps. This direct HGB model differs from the SAME-Limb
+residual model: this is a replication of the diagnostic, not identical models.
+
+Eligible pool: the original phase-eligible windows. A recipient requires another
+eligible trial from the same participant and condition. Log any exclusions.
+Keep all training observations and original outer partitions unchanged.
+Donors: seeds 42,43,44 fixed now. For each seed and participant-condition group,
+randomly order sorted eligible trial keys, then cyclically assign the next
+trial as donor. Both matching rules use that same donor trial. All donor
+windows belong to the held-out participant; no donor data enter model fitting.
+
+Time matching: nearest normalized recording position, frame/(point_frames-1),
+using full source recording length, not the eligible-window span. Source point
+rate is 100 Hz. This is retrospective and inherits source event cropping.
+Phase matching: nearest circular event-phase distance min(abs(a-b),1-abs(a-b)).
+Ties use the first donor window in original extraction order. Retain the entire
+24-feature donor EMG block and unchanged recipient condition, phase and target.
+
+Audit BEFORE errors: record donor IDs, both distances for both rules, proportion
+of identical donor windows, time-to-phase distance reduction, seed/participant
+summaries, and recipient phase-position correlation. No outcome-driven filters.
+If rules select identical windows everywhere, the contrast is unidentifiable.
+Otherwise report degree of separation continuously; no invented clinical
+threshold or post hoc subset. Near-identity weakens interpretation of nulls.
+
+Primary descriptive endpoint: knee D=MAE(time swap)-MAE(phase swap).
+Also report penalties relative to aligned and ankle secondary endpoints.
+Average absolute errors over each participant's common eligible windows,
+then average those errors across the three fixed donor seeds, then average
+participants equally. Report each seed separately for sensitivity. Pair
+participants in 10,000 bootstrap draws, seed 42; hold fitted predictions fixed.
+Intervals remain conditional and do not propagate shared-training uncertainty.
+Do not interpret three donor seeds as independent subjects or select a best one.
+
+Interpretation: positive D supports reduced timing disruption within this
+model and pool; near-zero penalties may indicate context dominance; two sizable
+penalties may reflect disruption beyond measured phase; negative D does not
+replicate the earlier direction. None proves physiological causation or novelty.
+
+Verification: synthetic donor-control tests, matching reproducibility, identity
+and context invariants, all aligned-prediction replay, and independent error
+recalculation. Hash code, plan, extraction, splits and original fold outputs.
+Write new files only under external_gait/controlled_swap_20261211.
+Do not update manuscript claims until the complete results and audit are read.

@@ -1,0 +1,44 @@
+REFERENCE-PHASE RESIDUAL PREDICTION -- LOCAL PLAN, 12 DECEMBER 2026
+Secondary extension on previously inspected data; not preregistration.
+Do not equate a statistical residual with execution-specific physiology.
+
+Same 16,590 reference-eligible windows,49 LOPO folds,knee target and fixed HGB
+settings as matched_phase_20261212. Retrospective phase remains an offline
+information control. This run does not use estimated phase; nested phase
+cross-fitting would be required for an analogous learned-phase residual study.
+
+For each outer fold: fit a condition+reference-phase baseline on four grouped
+inner training splits and generate out-of-participant baseline predictions
+for every outer-training row. Residual training targets are y-g_OOF. Fit the
+final baseline g on all outer-training participants. Train two residual models
+on identical OOF targets: h(C,P) and h(C,P,S). At test time compare g,
+g+h(C,P), and g+h(C,P,S). Keep the original direct C+P+S model predictions
+from the fully matched study as a secondary comparator. Verify the refitted g
+reproduces the original matched C+P model predictions exactly.
+
+All HGB models:100iterations,15leaves,learning_rate0.1,L2=1,seed42,no early
+stopping or new tuning. Seven models per fold:four cross-fit baselines,one
+full baseline,two residual models;343 fits total. Same labels and rows in all
+comparisons. Save all seven checkpoints per outer fold and OOF residual targets.
+
+Primary descriptive contrast: knee MAE(g+h(C,P))-MAE(g+h(C,P,S)). This
+controls for adding a second learner. Also report g versus augmented residual
+model and direct C+P+S versus augmented residual model. Average within person,
+then equal participant weights.10,000 paired participant bootstrap draws,
+seed42,fixed predictions. No formal equivalence or clinical threshold.
+
+For test residual r=y-g, report squared-error skill relative to zero correction:
+1-sum((r-h)^2)/sum(r^2), per participant. This is baseline-relative skill,
+not conventional mean-centered R-squared. Report within-participant correlation
+between r and h where variance is nonzero. Residual MAE equals reconstructed
+angle MAE algebraically; do not present it as an independent outcome.
+
+Interpret residuals as a mixture of unmodeled movement, participant variation,
+measurement noise, phase limitations and model error. Even a positive result
+does not identify physiology. OOF baseline models use fewer training people
+than final g; the resulting residual-target distribution shift is a limitation.
+Report failure or worsening without selecting new hyperparameters or subsets.
+
+Verify all checkpoints, cross-fit participant disjointness, OOF residual
+identities, baseline replay, window/target keys and participant contrasts.
+Manuscript remains unchanged until the research findings are consolidated.

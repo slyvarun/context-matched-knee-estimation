@@ -1,0 +1,61 @@
+MATCHED PHASE-ACCURACY EXPERIMENT -- LOCAL PLAN, 12 DECEMBER 2026
+Written before fitting this comparison. Earlier results are known. Secondary
+exploratory analysis, not prospective/public preregistration.
+
+Purpose: quantify incremental EMG predictive utility when phase information
+changes but angle-training participants, windows, inputs, learner settings and
+test observations are fixed. Knee is the sole endpoint in this bounded run.
+No new ankle claim. CPU-only; reuse verified cross-fitted phase estimates.
+
+Common population: all 16,590 reference-phase-eligible external windows from
+49 participants, same eligibility in every arm, training and test. This mask
+is retrospective and the analysis is an information-control experiment, not
+an autonomous-window-selection or acquisition-causal deployment validation.
+49 LOPO outer partitions, matching the prior experiments.
+
+Baselines: condition-only C; condition+24 past EMG features C+S.
+Phase arms: reference P; wearable-estimated P_hat; P plus Gaussian jitter
+SD0.02,0.05,0.10 cycles, wrapped modulo1. Jitter seeds42,43,44 fixed now.
+Each arm fits C+phase and C+phase+S, retaining sine/cosine phase encoding.
+Noise is applied during BOTH training and testing, independently per window.
+The same standard-normal draw is scaled across jitter levels to reduce
+Monte Carlo variation in their paired contrast. All realizations reported.
+This models uncorrelated jitter, not lag, systematic bias, or device failures.
+Observed phase MAE (not jitter SD) is reported in cycles and percent-cycle.
+
+Estimated-phase inputs reuse each outer fold's saved four-way participant-
+cross-fitted training phases and its held-out final phase estimates from the
+verified past_phase_20261212 run. That phase estimator's supervised training
+uses only eligible windows in training people. Angle training is now restricted
+to the same eligible subset as the other arms. The phase estimator's grouped
+cross-fit assignments were balanced using the wider valid-window inventory;
+no outer-test labels enter phase or angle fitting. No new phase tuning.
+
+All angle learners: HGB,100 iterations,15 leaves,learning_rate0.1,L2=1,
+seed42,no early stopping. Identical fixed model-selection budget (zero search)
+for all arms. No claim of nested hyperparameter tuning. 24 knee regressors
+per outer fold:2 baselines+2 reference+2 estimated+18 jitter=1,176 fits.
+Previous fitted angle models are not reused because their training masks differ.
+
+Primary contrast: sensor gain with estimated phase minus sensor gain with
+reference phase, paired by participant. Gain means MAE(C+phase)-MAE(C+phase+S).
+Also report the direct estimated-versus-reference errors, weak-baseline gain,
+all three jitter gain curves and paired jitter-minus-reference gains. Average
+errors within participant then across noise seeds, then across participants.
+Report seed-specific sensitivity without choosing a best realization.
+10,000 paired participant bootstrap draws,seed42,predictions held fixed.
+Intervals are descriptive, conditional on fits, not multiplicity-adjusted.
+No clinical equivalence margin or invented phase-accuracy cutoff.
+
+Interpretation: controlled random jitter tests error magnitude within a known
+noise model. Estimated-phase errors also have signal dependence and structure;
+its contrast with reference phase cannot be attributed to error magnitude
+alone. This design matches learner settings and windows, not the statistical
+information quality of different reference constructions. A curve is not a
+universal wearable design threshold. No causal physiology claim.
+
+Verification: frozen code/data/phase caches, exact participant identity and
+phase-cache keys, disjoint training, identical recipients across arms, shared
+noise draws, deterministic seeds, full saved-model replay, independent errors,
+intervals and observed phase-error recalculation. Retain all results even if
+gain is nonmonotonic. Manuscript unchanged until results are reviewed.

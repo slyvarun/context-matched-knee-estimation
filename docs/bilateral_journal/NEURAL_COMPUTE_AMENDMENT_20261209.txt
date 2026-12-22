@@ -1,0 +1,40 @@
+SECONDARY NEURAL COMPARISON: COMPUTE AMENDMENT
+Recorded 2026-12-08 18:48:54 UTC / 9 December 2026 00:18:54 Asia/Calcutta.
+After primary fitting started, before secondary neural fitting and before inspecting
+primary aggregate or participant error values. Identity/hash checks and synthetic
+CPU timings informed this change, not prediction performance. Primary H1 is unchanged.
+
+User constraint: this computer only; CPU-only PyTorch 2.13.0, no CUDA. Synthetic
+batch256,450-step timing under concurrent load: 2.45 sec/step for width16/depth1;
+36.13 sec/step for width64/depth2. This is not isolated hardware throughput.
+
+Secondary neural outer validation: five participant-grouped folds, covering all49
+target-eligible participants once, replacing LOPO for this secondary analysis only.
+Input:30 successive10-ms RMS frames of8EMG channels in the same300-ms history;
+log1p(RMS in microvolts). This is an envelope-sequence LSTM, not raw-waveform LSTM.
+Histories end strictly before endpoints; upstream source processing is inherited.
+Matched boosting is retuned on these same five folds using its24three-block features.
+Cross-family differences thus include representation; within-family context contrasts
+are the principal comparison. The primary49-fold boosting run remains unchanged.
+
+Four input configurations: condition; condition+EMG; condition+phase; all three.
+Twelve candidates per input/family, four grouped inner folds, participant-mean knee
+MAE selection. LSTM widths16/32/64, depths1/2, learning rates0.0003/0.001. Context
+MLP uses the same width/depth/rate grid and32-unit output head. LSTM final state
+concatenates5condition inputs or7condition/phase inputs before its32-unit head.
+Train-only sequence-channel and target mean/SD; no test-person normalization.
+AdamW, weight decay0.0001, batch256, clip1, maximum60epochs, patience10 and minimum
+validation improvement0.0001degrees. Loss averages squared standardized errors for
+both targets. Checkpoints use participant-mean knee MAE in degrees. Inner seed42.
+The rounded median of the selected candidate's four best inner epochs fixes final
+training duration. Fit all outer-training participants for that duration, with no
+outer-test early stopping. Keep seeds42/43/44 and average errors, not predictions.
+
+Boosting retains its12-candidate grid,200iterations, no early stopping; knee-selected
+settings also fit ankle. Both families use identical frozen participant lists and
+evaluation keys. Save all candidate scores, epochs, histories, predictions and neural
+checkpoints. Resume only with matching input/code signatures. Report timing and fit
+counts. Do not stop selectively based on results.
+
+This is a resource-limited secondary sensitivity analysis, not the originally planned
+LOPO raw-signal neural search. No neural outcome was known at this amendment.

@@ -1,0 +1,72 @@
+CONDITIONAL PERMUTATION COMPARISON -- LOCAL PLAN, 11 DECEMBER 2026
+Written before running the new permutation comparisons. Existing external
+swap outcomes are known. This is a secondary exploratory extension, not a
+public preregistration. No manuscript changes are authorized by its outcome.
+
+Compare the same external condition+phase+EMG HGB models, original nested
+settings, 49 outer folds, and 16,583 eligible recipient windows used in the
+completed swap experiment. Refit 98 models and verify original predictions.
+
+Permutation baseline: shuffle the whole 24-feature EMG block among windows
+within participant and condition. Preserve recipient context and target.
+Conditional benchmark: additionally restrict shuffling to equal-width circular
+phase strata: 20 bins primary; 10 and 40 bins fixed sensitivity settings.
+Phase 1 is equivalent to phase 0. Permutation is without replacement within
+each stratum. Self matches and same-trial matches are allowed and reported;
+singletons remain unchanged. No rejection sampling to favor a result.
+Three fixed seeds 42/43/44; average participant errors across seeds.
+Use the same eligible recipient pool as the prior swap for all permutations.
+
+This is an explicitly phase-stratified block-permutation approximation to
+conditional importance. It is not Strobl's tree-wise learned-partition
+implementation, an exact sampler from X|context, or a test of every CPI method.
+It preserves cross-channel and within-window feature structure, not full-trial
+time series. Phase binning approximates continuous conditioning. A bin-width
+sensitivity is required, not selection of the most favorable width.
+
+Outcomes: participant-average MAE penalties versus aligned; primary paired
+differences: unconditioned-minus-CPI20 and time-swap-minus-phase-swap; compare
+phase-swap-minus-CPI20 and their phase-distance distributions descriptively.
+The latter changes donor restrictions as well as matching, so it is NOT an
+isolated estimator superiority contrast. Report self/same-trial fractions,
+candidate counts, phase distances and position distances for each method.
+Reuse the prior time and phase predictions after keyed equality checks.
+10,000 paired participant bootstrap draws seed42, fixed predictions; no formal
+equivalence or independent-fold uncertainty claim. Knee primary, ankle secondary.
+
+Failure criterion for a superiority claim: if stratified permutation reveals
+the same qualitative timing sensitivity, do not claim the new swap uniquely
+discovers it. Its narrower contribution may be a controlled within-donor
+comparison. Similar outcomes do not prove the methods equivalent either.
+
+SIMULATION CHECK (separate output, no clinical units)
+24 synthetic participants, two conditions, four repetitions per condition,
+48 windows per repetition, three participant-grouped outer folds.
+Independent simulation seeds 101,102,103,104,105; report all five.
+Y = 2*C + 5*sin(2*pi*phase) + 2*cos(4*pi*phase) + beta*R + noise.
+R is a trial-specific smooth combination of first and third harmonics;
+coefficients independently sampled from standard normal. Target noise SD0.25;
+sensor noise SD0.10. Per-trial phase offsets are uniform(-0.2,0.2).
+Scenarios: beta0/phase-only; beta1/phase-only (residual unavailable);
+beta1/phase+residual; beta1/residual-only. Phase-only sensor block contains
+first and second harmonics; residual-only block contains R; combined has both.
+Measured context phase errors: 0 and Gaussian jitter SD0.05 cycle, applied
+consistently during training and evaluation. Oracle true phase is retained
+only for ground-truth checks; matching uses the available measured phase.
+Models: fixed Ridge(alpha1) with training-only scaling, and fixed HGB
+(100 iterations,15 leaves,learning_rate0.1,L2=1,seed42,no early stopping).
+Same first/second harmonic basis for clean context and phase sensor channels.
+Three models: condition-only, condition+sensors, condition+phase; fourth:
+condition+phase+sensors. Same held-out windows across every comparison.
+No hyperparameter or simulation-seed selection. Compare weak and context-
+matched refit gains, fixed-model unconditioned/CPI20 penalties, and controlled
+time/phase donor penalties. Use one fixed donor seed42 per simulation.
+Also report gain over an oracle trajectory, oracle residual energy, and
+learned correction MSE versus zero prediction of the known beta*R. Report
+across-simulation variation, not a five-seed population confidence interval.
+These are limited model checks, not exhaustive diagnostic validity or a
+biomechanical simulation. Failed discrimination must be retained and explained.
+
+References informing the comparison:
+Strobl et al., 2008, https://doi.org/10.1186/1471-2105-9-307
+Debeer and Strobl, 2020, https://doi.org/10.1186/s12859-020-03622-2

@@ -1,0 +1,103 @@
+BLISS ANALYSIS PLAN -- 14 DECEMBER 2026
+Local prospective specification before BLISS prediction outcomes.
+This is not a public preregistration. The hypothesis arose from earlier cohorts.
+
+Purpose
+Evaluate whether EMG gain changes with the phase reference in a new cohort,
+and compare EMG augmentation of independent IMU phase with augmentation of
+the full IMU feature representation. No clinical efficacy claim is planned.
+
+Data and roles
+BLISS repository version 3, DOI 10.15125/BATH-01425. ZIP inventory pinned on
+13 December 2026. AB2930 is development-only; AB2931--AB2950 are the primary
+evaluation cohort. All available complete raw recordings are downloaded.
+The required analog, force/marker and body files are joined by subject and
+numeric trial ID. No missing/misnamed trial is paired by file order.
+The existing inventory contains 881 complete groups for the 20 evaluation
+participants. Signal validity may reduce this count; retain the full ledger.
+
+Timing assumption and claims
+Use the released zero-origin clocks as the intended alignment. Their common
+origin and duration do not independently prove hardware synchronization.
+The export script constructs times from sample counts and rates. No extra
+lag will be selected using target agreement or held-out model performance.
+This analysis validates prediction on released timelines, conditional on
+that alignment. It does not establish acquisition-level causality.
+As a sensitivity, fit the selected settings again using sensor histories
+ending 40 ms earlier, on the same primary windows. This is a predefined
+lag sensitivity, not a measured correction, confidence bound on actual
+delay, or validation of hardware timing. Do not choose the better lag.
+
+Target and signal representation
+Target: released Left Knee Angles X, degrees, unchanged sign convention.
+The authors' supplied Report_Generator.m identifies X as knee flexion.
+Inputs: seven right-side EMG channels and one six-axis IMU at right tibialis
+anterior, as implemented and audited on AB2930. No left sensors or labels
+enter input features. Constant condition represents overground walking;
+do not invent a known walking speed or use trial duration as a feature.
+Forward fourth-order EMG bandpass 20--450 Hz; convert mV to microvolts.
+Forward fourth-order IMU low-pass 20 Hz. No zero-phase filtering or whole-
+trial amplitude scaling. Infer sample rate from the first two timestamps;
+reject irregular clocks beyond 1% of that interval.
+Use 300 ms history split into three 100 ms blocks. EMG: log1p RMS (21 values).
+IMU: block mean and population SD of each axis (36 values).
+Startup: discard first 0.5 s. Endpoints every 100 ms on the body clock,
+starting at 0.6 s to allow the 40 ms lag sensitivity with identical support.
+Use the exact body sample at each endpoint; feature history contains analog
+samples at or before that endpoint (or lagged endpoint). Do not use future
+samples to interpolate input signals.
+Any missing selected sensor sample causes a trial-level exclusion under the
+current strict extractor. This retrospective validity rule limits online
+admission claims. Nonfinite target rows are excluded individually and logged.
+Require monotonic clocks, identical body/force clocks, and analog coverage
+within one native analog interval of the target endpoint, with a 10 ms
+absolute ceiling. Log source-file hashes and all reasons.
+
+Phase and shared windows
+Reference phase uses successive released right heel strikes. These are
+offline annotations; do not call them independent wearable event detections.
+Keep common windows between valid successive events, with both 0 and 40 ms
+histories available. Use sine/cosine encoding. All angle arms use this same
+mask for training and evaluation. Phase regressors learn only on training
+participants and receive either EMG or IMU features, not target angles.
+
+Models and selection
+Ten angle arms: constant; EMG; IMU; IMU+EMG; reference phase; reference+EMG;
+EMG-estimated phase; EMG-estimated phase+EMG; IMU-estimated phase;
+IMU-estimated phase+EMG. All receive the same constant condition column.
+Five outer participant folds: sorted eligible IDs permuted by NumPy seed
+214, then array_split into five groups. At least 15 eligible participants
+are required; otherwise report feasibility failure and amend before fitting.
+Three GroupKFold inner folds. Equal four-candidate HGB grid: learning rate
+0.05/0.1 crossed with max_leaf_nodes 7/15. Fixed max_iter 100, L2 1,
+random_state 42, early_stopping False. Select by mean participant knee MAE.
+Phase learner fixed HGB: 100 iterations, 15 leaves, learning rate 0.1,
+L2 1, seed 42, no early stopping; separate sine/cosine fits, normalize output.
+Inside every inner split, cross-fit phase over three inner-fit participant
+groups, then fit on all inner-fit people to predict validation people.
+Repeat analogous cross-fitting for outer training and held-out prediction.
+No precomputed phase cache may include an outer/inner validation participant.
+For the 40 ms sensitivity, rebuild phase from lagged features within the same
+groups, and reuse the zero-lag selected angle settings without retuning.
+
+Endpoints and uncertainty
+Primary: paired difference between EMG gain beyond EMG-estimated phase and
+EMG gain beyond reference phase. Positive values mean a larger gain under
+the estimated reference. Primary analysis uses the released zero-lag timeline.
+Secondary: EMG gain beyond IMU-estimated phase; gain beyond full IMU features;
+their paired difference; direct/reference errors; phase circular errors;
+the fixed 40 ms lag sensitivity. Retain negative and uncertain results.
+Equal participant weights; do not treat windows or trials as independent people.
+10,000 paired participant bootstrap draws, seed 42, conditional on fitted
+predictions. Shared training folds and retraining uncertainty remain limitations.
+Do not claim equivalence from an interval containing zero, or clinical benefit
+from an unvalidated degree margin. No outcome-selected impairment subgroups.
+
+Verification and stopping rules
+Save splits, tuning scores, selected settings, all phase/final angle models,
+keyed predictions, exclusions and source hashes. Independently replay final
+models and check participant disjointness, phase cross-fitting and metrics.
+Declare failures explicitly; no changing filters, channels, axes, seeds,
+lag, exclusions or endpoints to improve evaluation scores. Any necessary
+implementation amendment must record the reason and prior outcome exposure.
+No new result enters the manuscript until its verification is complete.
